@@ -1,0 +1,10 @@
+# xAI Grok Python CLI Bot - Dependencies
+
+# xAI SDK for Grok API access
+xai-sdk>=1.4.0
+
+# Environment variable management
+python-dotenv>=1.0.0
+
+# Image processing (automatic resizing, format conversion)
+Pillow>=10.0.0

@@ -157,6 +157,52 @@ class GrokChat:
 
         return conversations
 
+    def _display_conversation_history(self, num_pairs: int = 5):
+        """
+        Display the last N message pairs from the conversation history
+
+        Args:
+            num_pairs: Number of user-assistant message pairs to display (default: 5)
+        """
+        messages = self._load_messages()
+
+        if not messages:
+            print("  (No previous messages)")
+            return
+
+        # Calculate how many messages to show
+        # We want to show num_pairs of exchanges, which means num_pairs * 2 messages
+        # But we need to make sure we start with a user message
+        target_count = num_pairs * 2
+
+        # Find the starting point - we want to start with a user message
+        start_idx = max(0, len(messages) - target_count)
+
+        # Adjust start_idx to begin with a user message
+        while start_idx < len(messages) and messages[start_idx]["role"] != "user":
+            start_idx += 1
+
+        # Get the messages to display
+        display_messages = messages[start_idx:]
+
+        if len(display_messages) > target_count:
+            print("  ...past messages")
+
+        # Display each message
+        for msg in display_messages:
+            role = msg["role"]
+            content = msg["content"]
+
+            # Truncate very long messages for readability
+            if len(content) > 200:
+                content = content[:200] + "..."
+
+            # Format based on role
+            if role == "user":
+                print(f"\n  You: {content}")
+            elif role == "assistant":
+                print(f"  Pixl: {content}")
+
     def _resume_conversation(self, conversation_id: str) -> bool:
         """
         Resume an existing conversation
@@ -191,7 +237,11 @@ class GrokChat:
             message_count = sum(1 for line in f if line.strip())
 
         print(f"\n✓ Resumed conversation: {conversation_id}")
-        print(f"  Messages in history: {message_count}\n")
+        print(f"  Messages in history: {message_count}")
+
+        # Display conversation history
+        self._display_conversation_history(num_pairs=5)
+        print()
 
         return True
 
